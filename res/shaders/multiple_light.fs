@@ -9,6 +9,9 @@ in vec3 Normal;
 uniform sampler2D texture_diffuse0;
 uniform sampler2D texture_specular0;
 
+uniform bool hasDiffuseTexture;
+uniform bool hasSpecularTexture;
+
 struct DirLight {
     bool enabled;
     vec3 direction;
@@ -120,8 +123,10 @@ float LinearizeDepth(float depth) {
 }
 
 void main() {
-    vec4 diffTex = texture(texture_diffuse0, TexCoord);
-    vec4 specTex = texture(texture_specular0, TexCoord);
+    // vec4 diffTex = texture(texture_diffuse0, TexCoord);
+    // vec4 specTex = texture(texture_specular0, TexCoord);
+    vec4 diffTex = hasDiffuseTexture ? texture(texture_diffuse0, TexCoord) : vec4(1.0f);
+    vec4 specTex = hasSpecularTexture ? texture(texture_specular0, TexCoord) : vec4(0.0f);
 
     vec3 norm = normalize(Normal);
     vec3 viewDir = normalize(-FragPos);

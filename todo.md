@@ -8,10 +8,12 @@
 - [ ] Add support for GLB model glTF model
 - [ ] Load mirror model
 
+- [ ] Mouse pan camera rotation 
 - [ ] Inifinite Grid
 - [ ] Load camera scene details from toml file 
 - [ ] Camera panning based on modal  
-- [ ] Create a mirror example scene using stencil buffer 
+
+- [ ] Create a portal mirror scene
 - [ ] Load scene using toml file 
 
 - [ ] Error reporting

@@ -22,6 +22,9 @@ class Renderer
     bool DepthTest() const { return m_depthTest; }
     void SetDepthTest(bool enabled) { m_depthTest = enabled; }
 
+    bool DrawOutline() const { return m_drawOutline; }
+    void ToggleOutline(bool enabled) { m_drawOutline = enabled; }
+
     float &AmbientIntensity() { return m_ambientIntensity; }
     const float &AmbientIntensity() const { return m_ambientIntensity; }
 
@@ -31,5 +34,6 @@ class Renderer
     std::unique_ptr<Shader> m_outlineShader;
     bool m_wireframe = false;
     bool m_depthTest = false;
+    bool m_drawOutline = false;
     float m_ambientIntensity = 0.2f;
 };

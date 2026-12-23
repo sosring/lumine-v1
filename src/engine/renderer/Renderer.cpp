@@ -87,13 +87,28 @@ void Renderer::Render(const Scene &scene, const Window &window)
 
     {
         // Render Model
-        m_outlineShader->Use();
-        m_outlineShader->setMat4("view", view);
-        m_outlineShader->setMat4("projection", projection);
+        if (m_drawOutline)
+        {
+            m_outlineShader->Use();
+            m_outlineShader->setMat4("view", view);
+            m_outlineShader->setMat4("projection", projection);
+        }
+        else
+        {
+            m_modelShader->Use();
+            m_modelShader->setMat4("view", view);
+            m_modelShader->setMat4("projection", projection);
+        }
 
         for (auto &object : scene.Objects())
         {
-            object.model->DrawWithOutline(*m_modelShader, *m_outlineShader, object.GetModelMatrix());
+            if (m_drawOutline)
+                object.model->DrawWithOutline(*m_modelShader, *m_outlineShader, object.GetModelMatrix(), 1.1f);
+            else
+            {
+                object.model->Draw(*m_modelShader);
+                m_modelShader->setMat4("model", object.GetModelMatrix());
+            }
         }
 
         glDisable(GL_STENCIL_TEST);
