@@ -3,6 +3,7 @@
 #include <imgui.h>
 #include <imgui_impl_sdl3.h>
 #include <imgui_impl_opengl3.h>
+#include <glm/gtc/type_ptr.hpp>
 #include <memory>
 
 Engine::Engine(int width, int height) : window("Lumine-v1-gl", width, height)
@@ -12,7 +13,7 @@ Engine::Engine(int width, int height) : window("Lumine-v1-gl", width, height)
     window.SetRelativeMouseMode(state == AppState::GameMode);
 
     lastTicks = SDL_GetTicks();
-};
+}
 
 Engine::~Engine()
 {
@@ -21,8 +22,8 @@ Engine::~Engine()
 
 void Engine::InitScene()
 {
-    scene.Load();
-};
+    scene.LoadScene();
+}
 
 void Engine::InitImGui()
 {
@@ -40,7 +41,7 @@ void Engine::InitImGui()
     // Initialize backends
     ImGui_ImplSDL3_InitForOpenGL(window.Handle(), window.GLContext());
     ImGui_ImplOpenGL3_Init("#version 410");
-};
+}
 
 void Engine::DrawDebugUI()
 {
@@ -56,6 +57,32 @@ void Engine::DrawDebugUI()
     {
         ImGui::PushID("Engine");
 
+        // Model selection
+        int selected = scene.SelectedModel();
+        if (ImGui::BeginCombo("Model", models[selected].name))
+        {
+            for (int i = 0; i < IM_ARRAYSIZE(models); i++)
+            {
+                bool isSelected = (selected == i);
+                if (ImGui::Selectable(models[i].name, isSelected) && !isSelected)
+                    scene.SetModel(i);
+
+                if (isSelected)
+                    ImGui::SetItemDefaultFocus();
+            }
+            ImGui::EndCombo();
+        }
+
+        // Grid size
+        int rows = scene.Rows();
+        int columns = scene.Columns();
+
+        bool changed = ImGui::SliderInt("Rows", &rows, 1, 20, "%d", ImGuiSliderFlags_AlwaysClamp);
+        changed |= ImGui::SliderInt("Columns", &columns, 1, 20, "%d", ImGuiSliderFlags_AlwaysClamp);
+
+        if (changed)
+            scene.SetGrid(rows, columns);
+
         bool wireframe = renderer.Wireframe();
         if (ImGui::Checkbox("Draw Wireframe", &wireframe))
             renderer.SetWireframe(wireframe);
@@ -63,6 +90,10 @@ void Engine::DrawDebugUI()
         bool depthTest = renderer.DepthTest();
         if (ImGui::Checkbox("Draw Depth", &depthTest))
             renderer.SetDepthTest(depthTest);
+
+        bool drawOutline = renderer.DrawOutline();
+        if (ImGui::Checkbox("Draw Outline", &drawOutline))
+            renderer.ToggleOutline(drawOutline);
 
         ImGui::SliderFloat("Ambient Intensity", &renderer.AmbientIntensity(), 0.2f, 0.5f);
 
@@ -149,7 +180,7 @@ void Engine::Render()
         DrawDebugUI();
 
     window.SwapBuffers();
-};
+}
 
 void Engine::Update(float dt)
 {
@@ -173,7 +204,7 @@ void Engine::Update(float dt)
 
         camera->ProcessMouseMovement(input.MouseDeltaX(), input.MouseDeltaY());
     }
-};
+}
 
 void Engine::Run()
 {
@@ -229,4 +260,4 @@ void Engine::Shutdown()
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();
-};
+}

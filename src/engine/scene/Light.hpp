@@ -9,8 +9,8 @@ struct Light
 
 struct DirectionalLight : Light
 {
-    glm::vec3 direction{3.0f, 3.0f, -3.0f};
-    glm::vec3 color{0.2f, 0.2f, 0.7f};
+    glm::vec3 direction{3.0f, -5.0f, -3.0f};
+    glm::vec3 color{1.0f};
 };
 
 struct PointLight : Light
@@ -25,6 +25,7 @@ struct PointLight : Light
 struct SpotLight : Light
 {
     // Position and direction will be set from camera
+    bool enabled{false};
     glm::vec3 color{1.0f};
     float cutOff{5.0f};
     float outerCutOff{10.0f};

@@ -11,16 +11,22 @@ Mesh::Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std:
 
 void Mesh::Draw(Shader &shader) const
 {
-    unsigned int diffuseNr = 0;
-    unsigned int specularNr = 0;
+    bool hasDiffuse = false, hasSpecular = false;
+    unsigned int diffuseNr = 0, specularNr = 0;
 
     for (unsigned int i = 0; i < textures.size(); i++)
     {
         std::string uniformName;
         if (textures[i]->type == "texture_diffuse")
+        {
             uniformName = "texture_diffuse" + std::to_string(diffuseNr++);
+            hasDiffuse = true;
+        }
         else if (textures[i]->type == "texture_specular")
+        {
             uniformName = "texture_specular" + std::to_string(specularNr++);
+            hasSpecular = true;
+        }
         else
             continue;
 
@@ -28,6 +34,9 @@ void Mesh::Draw(Shader &shader) const
         glBindTexture(GL_TEXTURE_2D, textures[i]->ID);
         shader.setInt(uniformName.c_str(), i);
     }
+
+    shader.setBool("hasDiffuseTexture", hasDiffuse);
+    shader.setBool("hasSpecularTexture", hasSpecular);
 
     vao->Bind();
     glDrawElements(GL_TRIANGLES, static_cast<GLsizei>(indices.size()), GL_UNSIGNED_INT, nullptr);
